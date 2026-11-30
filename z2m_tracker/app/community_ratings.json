@@ -1,10 +1,39 @@
 {
  "schema": 1,
- "updated": "2026-11-23T18:43:11Z",
+ "updated": "2026-11-30T19:41:14Z",
  "source": "https://github.com/tempus2016/z2m-device-tracker/issues?q=label%3Arating",
  "licence": "CC0-1.0",
  "min_reports": 5,
  "models": {
+  "aqara|jtbz01aqa": {
+   "vendor": "Aqara",
+   "model": "JT-BZ-01AQ/A",
+   "reports": 1,
+   "counts": {
+    "recommend": 1,
+    "ok": 0,
+    "avoid": 0
+   },
+   "verdict": null,
+   "tags": {
+    "pairs_easily": 1,
+    "fast_response": 1,
+    "good_router": 1
+   },
+   "stats": {
+    "samples": 1,
+    "uptime": 100.0,
+    "dropouts_per_month": 1.0,
+    "lqi": 98.0,
+    "battery_months": null
+   },
+   "best_firmware": null,
+   "adapters": [
+    "ZStack3x0"
+   ],
+   "comments": [],
+   "latest": "2026-11-26"
+  },
   "aqara|mccgq11lm": {
    "vendor": "Aqara",
    "model": "MCCGQ11LM",
@@ -35,6 +64,163 @@
    "comments": [],
    "latest": "2026-11-23"
   },
+  "aqara|pss04d": {
+   "vendor": "Aqara",
+   "model": "PS-S04D",
+   "reports": 1,
+   "counts": {
+    "recommend": 1,
+    "ok": 0,
+    "avoid": 0
+   },
+   "verdict": null,
+   "tags": {
+    "pairs_easily": 1,
+    "stable": 1,
+    "long_battery": 1,
+    "accurate": 1,
+    "needs_ota": 1
+   },
+   "stats": {
+    "samples": 1,
+    "uptime": 100.0,
+    "dropouts_per_month": 0.0,
+    "lqi": 159.0,
+    "battery_months": null
+   },
+   "best_firmware": null,
+   "adapters": [
+    "ZStack3x0"
+   ],
+   "comments": [
+    {
+     "verdict": "recommend",
+     "text": "Also known as the Aqara FP300 presence sensor",
+     "firmware": "0.0.0_6542",
+     "adapter": "ZStack3x0",
+     "date": "2026-11-24"
+    }
+   ],
+   "latest": "2026-11-24"
+  },
+  "aqara|qbkg40lm": {
+   "vendor": "Aqara",
+   "model": "QBKG40LM",
+   "reports": 1,
+   "counts": {
+    "recommend": 1,
+    "ok": 0,
+    "avoid": 0
+   },
+   "verdict": null,
+   "tags": {
+    "pairs_easily": 1,
+    "stable": 1,
+    "fast_response": 1,
+    "good_router": 1,
+    "accurate": 1
+   },
+   "stats": {
+    "samples": 1,
+    "uptime": 99.46,
+    "dropouts_per_month": 5.7,
+    "lqi": 106.0,
+    "battery_months": null
+   },
+   "best_firmware": null,
+   "adapters": [
+    "ZStack3x0"
+   ],
+   "comments": [],
+   "latest": "2026-11-23"
+  },
+  "aqara|rtcgq11lm": {
+   "vendor": "Aqara",
+   "model": "RTCGQ11LM",
+   "reports": 1,
+   "counts": {
+    "recommend": 1,
+    "ok": 0,
+    "avoid": 0
+   },
+   "verdict": null,
+   "tags": {
+    "pairs_easily": 1,
+    "stable": 1,
+    "long_battery": 1
+   },
+   "stats": {
+    "samples": 1,
+    "uptime": 97.97,
+    "dropouts_per_month": 0.5,
+    "lqi": 101.0,
+    "battery_months": null
+   },
+   "best_firmware": null,
+   "adapters": [
+    "ZStack3x0"
+   ],
+   "comments": [],
+   "latest": "2026-11-26"
+  },
+  "aqara|sjcgq11lm": {
+   "vendor": "Aqara",
+   "model": "SJCGQ11LM",
+   "reports": 1,
+   "counts": {
+    "recommend": 1,
+    "ok": 0,
+    "avoid": 0
+   },
+   "verdict": null,
+   "tags": {
+    "pairs_easily": 1,
+    "long_battery": 1
+   },
+   "stats": {
+    "samples": 1,
+    "uptime": 100.0,
+    "dropouts_per_month": 0.0,
+    "lqi": 102.0,
+    "battery_months": null
+   },
+   "best_firmware": null,
+   "adapters": [
+    "ZStack3x0"
+   ],
+   "comments": [],
+   "latest": "2026-11-26"
+  },
+  "aqara|speuc01": {
+   "vendor": "Aqara",
+   "model": "SP-EUC01",
+   "reports": 1,
+   "counts": {
+    "recommend": 1,
+    "ok": 0,
+    "avoid": 0
+   },
+   "verdict": null,
+   "tags": {
+    "pairs_easily": 1,
+    "fast_response": 1,
+    "good_router": 1,
+    "needs_ota": 1
+   },
+   "stats": {
+    "samples": 1,
+    "uptime": 100.0,
+    "dropouts_per_month": 2.0,
+    "lqi": 86.0,
+    "battery_months": null
+   },
+   "best_firmware": null,
+   "adapters": [
+    "ZStack3x0"
+   ],
+   "comments": [],
+   "latest": "2026-11-26"
+  },
   "aqara|wxkg13lm": {
    "vendor": "Aqara",
    "model": "WXKG13LM",
@@ -64,6 +250,45 @@
    ],
    "comments": [],
    "latest": "2026-11-23"
+  },
+  "aqara|znjlbl01lm": {
+   "vendor": "Aqara",
+   "model": "ZNJLBL01LM",
+   "reports": 1,
+   "counts": {
+    "recommend": 1,
+    "ok": 0,
+    "avoid": 0
+   },
+   "verdict": null,
+   "tags": {
+    "pairs_easily": 1,
+    "stable": 1,
+    "long_battery": 1,
+    "fast_response": 1,
+    "accurate": 1
+   },
+   "stats": {
+    "samples": 1,
+    "uptime": 100.0,
+    "dropouts_per_month": 0.0,
+    "lqi": 191.0,
+    "battery_months": null
+   },
+   "best_firmware": null,
+   "adapters": [
+    "EmberZNet"
+   ],
+   "comments": [
+    {
+     "verdict": "recommend",
+     "text": "Rechargeable",
+     "firmware": null,
+     "adapter": "EmberZNet",
+     "date": "2026-11-25"
+    }
+   ],
+   "latest": "2026-11-25"
   },
   "aqara|znldp13lm": {
    "vendor": "Aqara",
@@ -189,9 +414,38 @@
    ],
    "latest": "2026-11-18"
   },
-  "ikea|e2201": {
+  "hobeian|zg227z": {
+   "vendor": "HOBEIAN",
+   "model": "ZG-227Z",
+   "reports": 1,
+   "counts": {
+    "recommend": 0,
+    "ok": 1,
+    "avoid": 0
+   },
+   "verdict": null,
+   "tags": {
+    "pairs_easily": 1,
+    "long_battery": 1,
+    "slow_response": 1
+   },
+   "stats": {
+    "samples": 1,
+    "uptime": 100.0,
+    "dropouts_per_month": 0.0,
+    "lqi": 110.0,
+    "battery_months": null
+   },
+   "best_firmware": null,
+   "adapters": [
+    "ZStack3x0"
+   ],
+   "comments": [],
+   "latest": "2026-11-26"
+  },
+  "ikea|e160xe170xe190x": {
    "vendor": "IKEA",
-   "model": "E2201",
+   "model": "E160x/E170x/E190x",
    "reports": 1,
    "counts": {
     "recommend": 1,
@@ -202,13 +456,13 @@
    "tags": {
     "pairs_easily": 1,
     "stable": 1,
-    "long_battery": 1
+    "fast_response": 1
    },
    "stats": {
     "samples": 1,
     "uptime": 100.0,
     "dropouts_per_month": 0.0,
-    "lqi": 132.0,
+    "lqi": 73.0,
     "battery_months": null
    },
    "best_firmware": null,
@@ -216,7 +470,44 @@
     "EmberZNet"
    ],
    "comments": [],
-   "latest": "2026-11-18"
+   "latest": "2026-11-29"
+  },
+  "ikea|e2201": {
+   "vendor": "IKEA",
+   "model": "E2201",
+   "reports": 2,
+   "counts": {
+    "recommend": 2,
+    "ok": 0,
+    "avoid": 0
+   },
+   "verdict": null,
+   "tags": {
+    "stable": 2,
+    "pairs_easily": 1,
+    "long_battery": 1
+   },
+   "stats": {
+    "samples": 2,
+    "uptime": 100.0,
+    "dropouts_per_month": 0.0,
+    "lqi": 146.0,
+    "battery_months": null
+   },
+   "best_firmware": null,
+   "adapters": [
+    "EmberZNet"
+   ],
+   "comments": [
+    {
+     "verdict": "recommend",
+     "text": "Very easy to pair. Inexpensive little device with a magnetic back.",
+     "firmware": "1.0.57",
+     "adapter": "EmberZNet",
+     "date": "2026-11-24"
+    }
+   ],
+   "latest": "2026-11-24"
   },
   "ikea|e22xx": {
    "vendor": "IKEA",
@@ -245,6 +536,100 @@
    ],
    "comments": [],
    "latest": "2026-11-18"
+  },
+  "ikea|icpshc2410euil1icpshc2410euil2": {
+   "vendor": "IKEA",
+   "model": "ICPSHC24-10EU-IL-1/ICPSHC24-10EU-IL-2",
+   "reports": 1,
+   "counts": {
+    "recommend": 1,
+    "ok": 0,
+    "avoid": 0
+   },
+   "verdict": null,
+   "tags": {
+    "pairs_easily": 1,
+    "stable": 1,
+    "fast_response": 1,
+    "good_router": 1
+   },
+   "stats": {
+    "samples": 1,
+    "uptime": 100.0,
+    "dropouts_per_month": 3.0,
+    "lqi": 112.0,
+    "battery_months": null
+   },
+   "best_firmware": null,
+   "adapters": [
+    "ZStack3x0"
+   ],
+   "comments": [],
+   "latest": "2026-11-26"
+  },
+  "ikea|led1837r5": {
+   "vendor": "IKEA",
+   "model": "LED1837R5",
+   "reports": 1,
+   "counts": {
+    "recommend": 1,
+    "ok": 0,
+    "avoid": 0
+   },
+   "verdict": null,
+   "tags": {
+    "pairs_easily": 1,
+    "stable": 1
+   },
+   "stats": {
+    "samples": 1,
+    "uptime": 77.86,
+    "dropouts_per_month": 0.4,
+    "lqi": 67.0,
+    "battery_months": null
+   },
+   "best_firmware": null,
+   "adapters": [
+    "EmberZNet"
+   ],
+   "comments": [],
+   "latest": "2026-11-29"
+  },
+  "ikea|led2005r5led2106r3": {
+   "vendor": "IKEA",
+   "model": "LED2005R5/LED2106R3",
+   "reports": 1,
+   "counts": {
+    "recommend": 1,
+    "ok": 0,
+    "avoid": 0
+   },
+   "verdict": null,
+   "tags": {
+    "pairs_easily": 1,
+    "stable": 1
+   },
+   "stats": {
+    "samples": 1,
+    "uptime": 82.4,
+    "dropouts_per_month": 0.3,
+    "lqi": 77.0,
+    "battery_months": null
+   },
+   "best_firmware": null,
+   "adapters": [
+    "EmberZNet"
+   ],
+   "comments": [
+    {
+     "verdict": "recommend",
+     "text": "Had these GU10 lights installed for about 4 years. They work well and don't seem to disconnect with when we have powercuts/brownouts.",
+     "firmware": "1.0.012",
+     "adapter": "EmberZNet",
+     "date": "2026-11-29"
+    }
+   ],
+   "latest": "2026-11-29"
   },
   "innr|rf271t": {
    "vendor": "Innr",
@@ -344,6 +729,36 @@
    "comments": [],
    "latest": "2026-11-21"
   },
+  "mercatoriku|spp02g": {
+   "vendor": "Mercator Ikuü",
+   "model": "SPP02G",
+   "reports": 1,
+   "counts": {
+    "recommend": 1,
+    "ok": 0,
+    "avoid": 0
+   },
+   "verdict": null,
+   "tags": {
+    "pairs_easily": 1,
+    "stable": 1,
+    "good_router": 1,
+    "accurate": 1
+   },
+   "stats": {
+    "samples": 1,
+    "uptime": 100.0,
+    "dropouts_per_month": 0.0,
+    "lqi": 207.0,
+    "battery_months": null
+   },
+   "best_firmware": null,
+   "adapters": [
+    "EmberZNet"
+   ],
+   "comments": [],
+   "latest": "2026-11-25"
+  },
   "nous|e8": {
    "vendor": "Nous",
    "model": "E8",
@@ -381,6 +796,142 @@
    ],
    "latest": "2026-11-18"
   },
+  "philips|5110131h5": {
+   "vendor": "Philips",
+   "model": "5110131H5",
+   "reports": 1,
+   "counts": {
+    "recommend": 1,
+    "ok": 0,
+    "avoid": 0
+   },
+   "verdict": null,
+   "tags": {
+    "pairs_easily": 1,
+    "stable": 1,
+    "fast_response": 1,
+    "good_router": 1
+   },
+   "stats": {
+    "samples": 1,
+    "uptime": 100.0,
+    "dropouts_per_month": 0.0,
+    "lqi": 191.0,
+    "battery_months": null
+   },
+   "best_firmware": null,
+   "adapters": [
+    "EmberZNet"
+   ],
+   "comments": [],
+   "latest": "2026-11-26"
+  },
+  "philips|9290012607": {
+   "vendor": "Philips",
+   "model": "9290012607",
+   "reports": 1,
+   "counts": {
+    "recommend": 1,
+    "ok": 0,
+    "avoid": 0
+   },
+   "verdict": null,
+   "tags": {
+    "pairs_easily": 1,
+    "stable": 1,
+    "long_battery": 1,
+    "fast_response": 1,
+    "accurate": 1
+   },
+   "stats": {
+    "samples": 1,
+    "uptime": 100.0,
+    "dropouts_per_month": 0.0,
+    "lqi": 79.0,
+    "battery_months": null
+   },
+   "best_firmware": null,
+   "adapters": [
+    "EmberZNet"
+   ],
+   "comments": [
+    {
+     "verdict": "recommend",
+     "text": "I have many of these motion sensors.  Always been solid with a fast response and cooldown time.  I have one in an undercover area outside too that has worked well in all conditions.",
+     "firmware": "67.116.1",
+     "adapter": "EmberZNet",
+     "date": "2026-11-29"
+    }
+   ],
+   "latest": "2026-11-29"
+  },
+  "philips|9290030675": {
+   "vendor": "Philips",
+   "model": "9290030675",
+   "reports": 1,
+   "counts": {
+    "recommend": 1,
+    "ok": 0,
+    "avoid": 0
+   },
+   "verdict": null,
+   "tags": {
+    "pairs_easily": 1,
+    "stable": 1,
+    "long_battery": 1,
+    "fast_response": 1,
+    "accurate": 1
+   },
+   "stats": {
+    "samples": 1,
+    "uptime": 100.0,
+    "dropouts_per_month": 0.0,
+    "lqi": 184.0,
+    "battery_months": null
+   },
+   "best_firmware": null,
+   "adapters": [
+    "EmberZNet"
+   ],
+   "comments": [],
+   "latest": "2026-11-25"
+  },
+  "shenzhenhoma|homa1001rgbw": {
+   "vendor": "Shenzhen Homa",
+   "model": "HOMA1001_RGBW",
+   "reports": 1,
+   "counts": {
+    "recommend": 0,
+    "ok": 0,
+    "avoid": 1
+   },
+   "verdict": null,
+   "tags": {
+    "stable": 1,
+    "slow_response": 1
+   },
+   "stats": {
+    "samples": 1,
+    "uptime": 100.0,
+    "dropouts_per_month": 0.0,
+    "lqi": 40.0,
+    "battery_months": null
+   },
+   "best_firmware": null,
+   "adapters": [
+    "EmberZNet"
+   ],
+   "comments": [
+    {
+     "verdict": "avoid",
+     "text": "This has always caused issues.  It doesn't seem to like being controlled from scenes.  I have to stagger messages to so, so 1, turn on the light - 2, set the brightness - 3, set the colour.",
+     "firmware": "1.0.2",
+     "adapter": "EmberZNet",
+     "date": "2026-11-29"
+    }
+   ],
+   "latest": "2026-11-29"
+  },
   "sonoff|basiczb1gsp": {
    "vendor": "SONOFF",
    "model": "BASIC-ZB1GSP",
@@ -416,6 +967,42 @@
    ],
    "latest": "2026-11-21"
   },
+  "sonoff|basiczbr3": {
+   "vendor": "SONOFF",
+   "model": "BASICZBR3",
+   "reports": 1,
+   "counts": {
+    "recommend": 0,
+    "ok": 1,
+    "avoid": 0
+   },
+   "verdict": null,
+   "tags": {
+    "pairs_easily": 1,
+    "drops_off": 1
+   },
+   "stats": {
+    "samples": 1,
+    "uptime": 100.0,
+    "dropouts_per_month": 0.0,
+    "lqi": 65.0,
+    "battery_months": null
+   },
+   "best_firmware": null,
+   "adapters": [
+    "EmberZNet"
+   ],
+   "comments": [
+    {
+     "verdict": "ok",
+     "text": "These are okay, although I have had them drop off my network.  They are however at the very edge of reception as I use them for my outdoor lighting (in waterproof boxes)",
+     "firmware": null,
+     "adapter": "EmberZNet",
+     "date": "2026-11-29"
+    }
+   ],
+   "latest": "2026-11-29"
+  },
   "sonoff|s60zbtpf": {
    "vendor": "SONOFF",
    "model": "S60ZBTPF",
@@ -446,9 +1033,37 @@
    "comments": [],
    "latest": "2026-11-19"
   },
-  "sonoff|snzb02d": {
+  "sonoff|snzb01": {
    "vendor": "SONOFF",
-   "model": "SNZB-02D",
+   "model": "SNZB-01",
+   "reports": 1,
+   "counts": {
+    "recommend": 1,
+    "ok": 0,
+    "avoid": 0
+   },
+   "verdict": null,
+   "tags": {
+    "pairs_easily": 1,
+    "long_battery": 1
+   },
+   "stats": {
+    "samples": 1,
+    "uptime": 100.0,
+    "dropouts_per_month": 0.0,
+    "lqi": 98.0,
+    "battery_months": null
+   },
+   "best_firmware": null,
+   "adapters": [
+    "ZStack3x0"
+   ],
+   "comments": [],
+   "latest": "2026-11-26"
+  },
+  "sonoff|snzb02b": {
+   "vendor": "SONOFF",
+   "model": "SNZB-02B",
    "reports": 1,
    "counts": {
     "recommend": 1,
@@ -461,13 +1076,45 @@
     "stable": 1,
     "long_battery": 1,
     "fast_response": 1,
-    "accurate": 1
+    "needs_ota": 1
    },
    "stats": {
     "samples": 1,
     "uptime": 100.0,
     "dropouts_per_month": 0.0,
-    "lqi": 96.0,
+    "lqi": 126.0,
+    "battery_months": null
+   },
+   "best_firmware": null,
+   "adapters": [
+    "ZStack3x0"
+   ],
+   "comments": [],
+   "latest": "2026-11-26"
+  },
+  "sonoff|snzb02d": {
+   "vendor": "SONOFF",
+   "model": "SNZB-02D",
+   "reports": 2,
+   "counts": {
+    "recommend": 1,
+    "ok": 1,
+    "avoid": 0
+   },
+   "verdict": null,
+   "tags": {
+    "pairs_easily": 2,
+    "stable": 1,
+    "long_battery": 1,
+    "fast_response": 1,
+    "accurate": 1,
+    "drops_off": 1
+   },
+   "stats": {
+    "samples": 2,
+    "uptime": 99.06,
+    "dropouts_per_month": 0.3,
+    "lqi": 88.0,
     "battery_months": null
    },
    "best_firmware": null,
@@ -475,7 +1122,7 @@
     "EmberZNet"
    ],
    "comments": [],
-   "latest": "2026-11-19"
+   "latest": "2026-11-28"
   },
   "sonoff|snzb02ld": {
    "vendor": "SONOFF",
@@ -613,6 +1260,36 @@
    ],
    "latest": "2026-11-21"
   },
+  "sonoff|snzb05p": {
+   "vendor": "SONOFF",
+   "model": "SNZB-05P",
+   "reports": 1,
+   "counts": {
+    "recommend": 1,
+    "ok": 0,
+    "avoid": 0
+   },
+   "verdict": null,
+   "tags": {
+    "pairs_easily": 1,
+    "stable": 1,
+    "long_battery": 1,
+    "fast_response": 1
+   },
+   "stats": {
+    "samples": 1,
+    "uptime": 100.0,
+    "dropouts_per_month": 0.0,
+    "lqi": 122.0,
+    "battery_months": null
+   },
+   "best_firmware": null,
+   "adapters": [
+    "ZStack3x0"
+   ],
+   "comments": [],
+   "latest": "2026-11-26"
+  },
   "sonoff|trvzb": {
    "vendor": "SONOFF",
    "model": "TRVZB",
@@ -642,6 +1319,72 @@
    ],
    "comments": [],
    "latest": "2026-11-19"
+  },
+  "sonoff|zbminil2": {
+   "vendor": "SONOFF",
+   "model": "ZBMINIL2",
+   "reports": 1,
+   "counts": {
+    "recommend": 1,
+    "ok": 0,
+    "avoid": 0
+   },
+   "verdict": null,
+   "tags": {
+    "pairs_easily": 1,
+    "stable": 1
+   },
+   "stats": {
+    "samples": 1,
+    "uptime": 100.0,
+    "dropouts_per_month": 0.0,
+    "lqi": 109.0,
+    "battery_months": null
+   },
+   "best_firmware": null,
+   "adapters": [
+    "EmberZNet"
+   ],
+   "comments": [
+    {
+     "verdict": "recommend",
+     "text": "These are good, but the only issue is that they will not join groups in Z2M.  This is not great as I like to group my lights in Z2M to cut down on traffic.  They can also be slow to respond if placed inside metal back-boxes behind a light switch.",
+     "firmware": "1.1.2",
+     "adapter": "EmberZNet",
+     "date": "2026-11-29"
+    }
+   ],
+   "latest": "2026-11-29"
+  },
+  "sonoff|zbminir2": {
+   "vendor": "SONOFF",
+   "model": "ZBMINIR2",
+   "reports": 1,
+   "counts": {
+    "recommend": 1,
+    "ok": 0,
+    "avoid": 0
+   },
+   "verdict": null,
+   "tags": {
+    "pairs_easily": 1,
+    "stable": 1,
+    "fast_response": 1,
+    "good_router": 1
+   },
+   "stats": {
+    "samples": 1,
+    "uptime": 100.0,
+    "dropouts_per_month": 2.0,
+    "lqi": 128.0,
+    "battery_months": null
+   },
+   "best_firmware": null,
+   "adapters": [
+    "ZStack3x0"
+   ],
+   "comments": [],
+   "latest": "2026-11-26"
   },
   "tuya|bleyl01": {
    "vendor": "Tuya",
@@ -678,9 +1421,9 @@
    ],
    "latest": "2026-11-20"
   },
-  "tuya|ts011fplug1": {
+  "tuya|ckbl702al01": {
    "vendor": "Tuya",
-   "model": "TS011F_plug_1",
+   "model": "CK-BL702-AL-01",
    "reports": 1,
    "counts": {
     "recommend": 1,
@@ -691,22 +1434,54 @@
    "tags": {
     "pairs_easily": 1,
     "stable": 1,
+    "fast_response": 1,
     "good_router": 1,
     "accurate": 1
    },
    "stats": {
     "samples": 1,
-    "uptime": 100.0,
-    "dropouts_per_month": 0.0,
-    "lqi": 126.0,
+    "uptime": 99.96,
+    "dropouts_per_month": 2.0,
+    "lqi": 173.0,
     "battery_months": null
    },
    "best_firmware": null,
    "adapters": [
+    "EmberZNet"
+   ],
+   "comments": [],
+   "latest": "2026-11-25"
+  },
+  "tuya|ts011fplug1": {
+   "vendor": "Tuya",
+   "model": "TS011F_plug_1",
+   "reports": 2,
+   "counts": {
+    "recommend": 2,
+    "ok": 0,
+    "avoid": 0
+   },
+   "verdict": null,
+   "tags": {
+    "pairs_easily": 2,
+    "stable": 2,
+    "good_router": 2,
+    "accurate": 2
+   },
+   "stats": {
+    "samples": 2,
+    "uptime": 100.0,
+    "dropouts_per_month": 0.0,
+    "lqi": 138.0,
+    "battery_months": null
+   },
+   "best_firmware": null,
+   "adapters": [
+    "EmberZNet",
     "ZStack3x0"
    ],
    "comments": [],
-   "latest": "2026-11-18"
+   "latest": "2026-11-25"
   },
   "tuya|wsd500a": {
    "vendor": "Tuya",
@@ -738,6 +1513,35 @@
    "comments": [],
    "latest": "2026-11-21"
   },
+  "xiaomi|gzcgq01lm": {
+   "vendor": "Xiaomi",
+   "model": "GZCGQ01LM",
+   "reports": 1,
+   "counts": {
+    "recommend": 1,
+    "ok": 0,
+    "avoid": 0
+   },
+   "verdict": null,
+   "tags": {
+    "pairs_easily": 1,
+    "long_battery": 1,
+    "fast_response": 1
+   },
+   "stats": {
+    "samples": 1,
+    "uptime": 100.0,
+    "dropouts_per_month": 0.0,
+    "lqi": 112.0,
+    "battery_months": 0.1
+   },
+   "best_firmware": null,
+   "adapters": [
+    "ZStack3x0"
+   ],
+   "comments": [],
+   "latest": "2026-11-26"
+  },
   "xiaomi|lywsd03mmcz": {
    "vendor": "Xiaomi",
    "model": "LYWSD03MMC-z",
@@ -767,6 +1571,35 @@
    ],
    "comments": [],
    "latest": "2026-11-23"
+  },
+  "xiaomi|wsdcgq01lm": {
+   "vendor": "Xiaomi",
+   "model": "WSDCGQ01LM",
+   "reports": 1,
+   "counts": {
+    "recommend": 1,
+    "ok": 0,
+    "avoid": 0
+   },
+   "verdict": null,
+   "tags": {
+    "pairs_easily": 1,
+    "long_battery": 1,
+    "slow_response": 1
+   },
+   "stats": {
+    "samples": 1,
+    "uptime": 99.32,
+    "dropouts_per_month": 1.0,
+    "lqi": 117.0,
+    "battery_months": null
+   },
+   "best_firmware": null,
+   "adapters": [
+    "ZStack3x0"
+   ],
+   "comments": [],
+   "latest": "2026-11-26"
   }
  }
 }
