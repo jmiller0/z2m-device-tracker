@@ -95,6 +95,7 @@ from tracker_base import (
     MAX_GROUPS,
     MAX_OUTAGES,
     MAX_PAYLOAD,
+    MAX_REBOOTS,
     MAX_RETAINED_COMMANDS,
     MAX_TASKS,
     MAX_UNLISTED_AVAILABILITY,
@@ -189,6 +190,21 @@ def _give_way() -> None:
     _sleep(0)
 
 
+def _recent_count(times: Any, now: float) -> tuple[int, int]:
+    """How many ISO times fall in the last 24 hours and the last 7 days."""
+    day = week = 0
+    for at in times if isinstance(times, list) else []:
+        try:
+            age = now - datetime.fromisoformat(at).timestamp()
+        except (TypeError, ValueError):
+            continue
+        if 0 <= age <= 7 * 86400:
+            week += 1
+            if age <= 86400:
+                day += 1
+    return day, week
+
+
 class Tracker(PersistenceMixin, BatteryMixin, TopologyMixin, AlertsMixin, ActionsMixin, ReplaceMixin):
     """Keeps a persistent history of every device seen on Zigbee2MQTT."""
 
@@ -254,6 +270,8 @@ class Tracker(PersistenceMixin, BatteryMixin, TopologyMixin, AlertsMixin, Action
         # community.CommunityRatings, set by main.py.
         self.community = None
         self.permit: dict[str, dict] = {}
+        # The Wi-Fi source's integration tick list for Settings (set by wifi.WifiSource).
+        self.wifi_choices: list[dict] | None = None
         self.scans: dict[str, list] = {}
         self.scans_path: str | None = None
         self.pairing_sessions: dict[str, dict] = {}
@@ -445,9 +463,44 @@ class Tracker(PersistenceMixin, BatteryMixin, TopologyMixin, AlertsMixin, Action
         return record.get("instance") if record else None
 
     def is_frozen(self, record: dict) -> bool:
-        """A device from a network this app no longer listens to: history kept, no checks or requests."""
+        """A device from a network this app no longer listens to, or one its source stopped reading (a
+        Wi-Fi integration unticked): history kept, no checks or requests."""
+        if record.get("paused"):
+            return True
         instance = record.get("instance")
         return isinstance(instance, str) and instance not in ("", "unknown") and instance not in self.base_topics
+
+    def set_paused(self, instance: str, keys: set[str]) -> None:
+        """The devices of a network its source knows but no longer reads (their integration unticked):
+        frozen until read again, never counted as gone from the device list."""
+        with self.lock:
+            changed = False
+            for ieee, record in self.data["devices"].items():
+                if record.get("instance") != instance:
+                    continue
+                paused = ieee in keys
+                if bool(record.get("paused")) != paused:
+                    if paused:
+                        record["paused"] = True
+                    else:
+                        record.pop("paused", None)
+                    changed = True
+            if changed:
+                self._changed(structural=True)
+
+    def record_reboot(self, ieee: str, at: str) -> None:
+        """A device restarted at `at` (ISO): kept in record["reboots"] (the last MAX_REBOOTS) and as an event."""
+        with self.lock:
+            record = self.data["devices"].get(ieee)
+            if record is None:
+                return
+            reboots = record.get("reboots") if isinstance(record.get("reboots"), list) else []
+            if at in reboots:
+                return
+            reboots.append(at)
+            record["reboots"] = sorted(r for r in reboots if isinstance(r, str))[-MAX_REBOOTS:]
+            self._add_event(_now(), record["instance"], ieee, record.get("friendly_name"), "rebooted", "")
+            self._changed(structural=True)
 
     def _record_for(self, base_topic: str, name: str) -> dict | None:
         ieee = self.names.get(base_topic, {}).get(name)
@@ -459,6 +512,8 @@ class Tracker(PersistenceMixin, BatteryMixin, TopologyMixin, AlertsMixin, Action
         # ZHA sends no join and leave events: its device list changing is the only sign, so a device
         # appearing in it or going from it also counts (and alerts) as joined or left.
         zha = _stack_of(base_topic) != "z2m"
+        # Wi-Fi has no joining or leaving a network: a device coming or going is only added or removed.
+        joins = zha and sources.protocol_of(base_topic) != "wifi"
         tracking_already = any(record["instance"] == base_topic for record in records.values())
         listed: set[str] = set()
         names: dict[str, str] = {}
@@ -489,7 +544,7 @@ class Tracker(PersistenceMixin, BatteryMixin, TopologyMixin, AlertsMixin, Action
                     self._add_event(
                         now, base_topic, ieee, name, "added", f"Appeared in the {_list_label(base_topic)} device list"
                     )
-                    if zha:
+                    if joins:
                         self._add_event(now, base_topic, ieee, name, "joined", "", notify=True)
 
             if record["instance"] != base_topic:
@@ -519,7 +574,7 @@ class Tracker(PersistenceMixin, BatteryMixin, TopologyMixin, AlertsMixin, Action
                     self._add_event(
                         now, base_topic, ieee, name, "rejoined", f"Back in the {_list_label(base_topic)} device list"
                     )
-                    if zha:
+                    if joins:
                         self._add_event(now, base_topic, ieee, name, "joined", "", notify=True)
                 record["status"] = STATUS_ACTIVE
                 record["removed_at"] = None
@@ -583,7 +638,12 @@ class Tracker(PersistenceMixin, BatteryMixin, TopologyMixin, AlertsMixin, Action
                 record["sources"].append(source)
 
         for ieee, record in records.items():
-            if record["instance"] == base_topic and record["status"] == STATUS_ACTIVE and ieee not in listed:
+            if (
+                record["instance"] == base_topic
+                and record["status"] == STATUS_ACTIVE
+                and ieee not in listed
+                and not record.get("paused")
+            ):
                 record["status"] = STATUS_REMOVED
                 record["removed_at"] = now
                 self._add_event(
@@ -594,7 +654,7 @@ class Tracker(PersistenceMixin, BatteryMixin, TopologyMixin, AlertsMixin, Action
                     "removed",
                     f"Gone from the {_list_label(base_topic)} device list",
                 )
-                if zha:
+                if joins:
                     self._add_event(
                         now, base_topic, ieee, record["friendly_name"], "left", "Device left the network", notify=True
                     )
@@ -621,7 +681,8 @@ class Tracker(PersistenceMixin, BatteryMixin, TopologyMixin, AlertsMixin, Action
         active = {
             ieee
             for ieee, record in self.data["devices"].items()
-            if record["instance"] == base_topic and record["status"] == STATUS_ACTIVE
+            # Paused (frozen) devices are left out on purpose: they never count as going missing.
+            if record["instance"] == base_topic and record["status"] == STATUS_ACTIVE and not record.get("paused")
         }
         gone = active - listed
         if len(active) < SHRINK_MIN_DEVICES or len(gone) * 2 <= len(active):
@@ -1388,6 +1449,16 @@ class Tracker(PersistenceMixin, BatteryMixin, TopologyMixin, AlertsMixin, Action
             record["lqi"] = lqi
             self.metrics.add_lqi(ieee, lqi)
 
+        if sources.protocol_of(base_topic) == "wifi":
+            rssi = parsed.get("rssi")
+            if _finite(rssi):
+                record["rssi"] = rssi
+                self.metrics.add_rssi(ieee, rssi)
+            for key in ("ip", "update_available", "integration", "mac", "booted"):
+                if key in parsed and record.get(key) != parsed[key]:
+                    record[key] = parsed[key] if isinstance(parsed[key], (str, bool)) else None
+                    structural = True
+
         # Impossible readings: the believable range of each checked reading, and when it wasn't believable.
         checked = [(key, parsed[key]) for key in ODD_KEYS if _finite(parsed.get(key))]
         if checked:
@@ -1886,6 +1957,7 @@ class Tracker(PersistenceMixin, BatteryMixin, TopologyMixin, AlertsMixin, Action
             bridge = (self.data.get("bridges") or {}).get(bt) or {}
             zha = _stack_of(bt) == "zha"
             matter = _stack_of(bt) == "matter"
+            wifi = _stack_of(bt) == "wifi"
             label = sources.label(bt)
             if bridge.get("state") == "offline" and "network_offline" not in disabled:
                 try:
@@ -1900,9 +1972,19 @@ class Tracker(PersistenceMixin, BatteryMixin, TopologyMixin, AlertsMixin, Action
                         "label": "Network offline",
                         "severity": "warning",
                         "ieee": f"network:{bt}",
-                        "title": "Matter offline" if matter else "ZHA offline" if zha else "Zigbee2MQTT offline",
-                        "detail": f"Not responding for {mins} min. Every device on this network is unreachable. Check the coordinator's power and network connection.",
-                        "msg": "network_offline_matter"
+                        "title": "Wi-Fi devices unreadable"
+                        if wifi
+                        else "Matter offline"
+                        if matter
+                        else "ZHA offline"
+                        if zha
+                        else "Zigbee2MQTT offline",
+                        "detail": f"Not read for {mins} min. Shepherd can't reach Home Assistant to read the Wi-Fi devices."
+                        if wifi
+                        else f"Not responding for {mins} min. Every device on this network is unreachable. Check the coordinator's power and network connection.",
+                        "msg": "network_offline_wifi"
+                        if wifi
+                        else "network_offline_matter"
                         if matter
                         else "network_offline_zha"
                         if zha
@@ -2376,12 +2458,18 @@ class Tracker(PersistenceMixin, BatteryMixin, TopologyMixin, AlertsMixin, Action
             context = self._context(now)
             issues = []
             lqi_by_net: dict[str, list[float]] = {}
+            signal_by_net: dict[str, list[float]] = {}
             # Devices of a network not listened to keep their history but get no checks.
             live = {ieee: r for ieee, r in self.data["devices"].items() if not self.is_frozen(r)}
             summaries: dict[str, dict] = {}
             self._summaries = (now, summaries)
             for record in live.values():
                 summaries[record["ieee"]] = self.metrics.summary(record["ieee"], now)
+                if sources.protocol_of(record.get("instance")) == "wifi":
+                    rssi = self.metrics.rssi_summary(record["ieee"], now)
+                    summaries[record["ieee"]]["rssi"] = rssi
+                    if record["status"] == STATUS_ACTIVE and _finite(rssi.get("avg_24h")):
+                        signal_by_net.setdefault(record.get("instance") or "", []).append(rssi["avg_24h"])
                 summary = {**summaries[record["ieee"]], **context.get(record["ieee"], {})}
                 if (
                     record["status"] == STATUS_ACTIVE
@@ -2434,13 +2522,15 @@ class Tracker(PersistenceMixin, BatteryMixin, TopologyMixin, AlertsMixin, Action
 
             changed = shape(issues) != shape(self.issues)
             self.issues = issues
-            if self._update_mesh_scores(issues, lqi_by_net):
+            if self._update_mesh_scores(issues, lqi_by_net, signal_by_net):
                 changed = True
             if changed:
                 self.revision += 1
         return issues, changed
 
-    def _mesh_inputs(self, bt: str, issues: list[dict], lqis: list[float]) -> dict | None:
+    def _mesh_inputs(
+        self, bt: str, issues: list[dict], lqis: list[float], signals: list[float] | None = None
+    ) -> dict | None:
         """The four parts of a network's mesh score (see mesh_score), or None without devices."""
         devs = [
             r
@@ -2471,15 +2561,21 @@ class Tracker(PersistenceMixin, BatteryMixin, TopologyMixin, AlertsMixin, Action
             backup=backup,
             backup_of=backup_of,
             problems=problems,
+            signal=sum(signals) / len(signals) if signals else None,
         )
 
-    def _update_mesh_scores(self, issues: list[dict], lqi_by_net: dict[str, list[float]]) -> bool:
+    def _update_mesh_scores(
+        self,
+        issues: list[dict],
+        lqi_by_net: dict[str, list[float]],
+        signal_by_net: dict[str, list[float]] | None = None,
+    ) -> bool:
         """Work out each network's mesh score and keep today's in the history. True if a score changed."""
         today = self._today()
         history = self.data.setdefault("mesh_scores", {})
         out: dict[str, dict] = {}
         for bt in self.base_topics:
-            current = self._mesh_inputs(bt, issues, lqi_by_net.get(bt, []))
+            current = self._mesh_inputs(bt, issues, lqi_by_net.get(bt, []), (signal_by_net or {}).get(bt))
             if current is None:
                 continue
             rows = history.setdefault(bt, [])
@@ -2724,6 +2820,10 @@ class Tracker(PersistenceMixin, BatteryMixin, TopologyMixin, AlertsMixin, Action
         item["reporting_audit"] = self.reporting_audit(record, item["metrics"].get("msg_rate_6h"))
         item["kind"] = kind_of(record)
         item["frozen"] = self.is_frozen(record)
+        item["protocol"] = sources.protocol_of(record.get("instance"))
+        if item["protocol"] == "wifi":
+            item["rssi_summary"] = self.metrics.rssi_summary(ieee, now)
+            item["reboots_24h"], item["reboots_week"] = _recent_count(record.get("reboots"), now)
         if self.community is not None:
             item["community_key"] = self.community.key_for(record)
         return item
@@ -2743,6 +2843,9 @@ class Tracker(PersistenceMixin, BatteryMixin, TopologyMixin, AlertsMixin, Action
             "issues": self.issues,
             "networkmap": self.data.get("networkmap") or {},
             "permit": self.permit,
+            "protocols": sorted({sources.protocol_of(bt) for bt in self.base_topics}),
+            "ha_instances": list(sources.HA_INSTANCES),
+            **({"wifi": {"choices": self.wifi_choices or []}} if "wifi" in self.base_topics else {}),
         }
 
     def _snapshot_lists(self, now: float) -> dict:
@@ -3301,6 +3404,8 @@ class Tracker(PersistenceMixin, BatteryMixin, TopologyMixin, AlertsMixin, Action
                 if _stack_of(base_topic) == "zha"
                 else "Matter stopped (the Matter server or Home Assistant's Matter integration unavailable)"
                 if _stack_of(base_topic) == "matter"
+                else "Wi-Fi devices not read (Home Assistant unreachable)"
+                if _stack_of(base_topic) == "wifi"
                 else "Zigbee2MQTT stopped (coordinator or service offline)",
             )
         else:

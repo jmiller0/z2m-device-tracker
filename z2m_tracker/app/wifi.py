@@ -1,0 +1,210 @@
+"""Wi-Fi and other devices: the devices of the Home Assistant integrations the user ticks, as one
+network named "wifi".
+
+Read-only, through Home Assistant's registries and states (see ha_devices.py). A device's last report
+is the newest `last_reported` of its entities, it is offline when every entity is unavailable, and
+its battery comes from a battery sensor. For ESPHome and Shelly devices Shepherd also reads the Wi-Fi
+signal (dBm), restarts (an uptime or last-restart timestamp moving on) and the device's IP address.
+
+Device keys start 0xff57 ("W"), then the MAC address, so they never clash with a Zigbee address.
+"""
+
+from __future__ import annotations
+
+import re
+import threading
+from collections.abc import Callable
+from typing import Any
+
+from ha_devices import (
+    POLL_SECONDS,
+    HaDeviceSource,
+    _iso,
+    device_entries,
+    device_key,
+    domains_by_entry,
+    has_connection,
+    ip_of,
+    owner_entries,
+    pick_devices,
+)
+
+WIFI_INSTANCE = "wifi"
+KEY_PREFIX = "0xff57"
+DEFAULT_INTEGRATIONS = ("esphome", "shelly")
+# Integrations whose devices carry signal, restart and address detail.
+EXTRA_DOMAINS = frozenset({"esphome", "shelly"})
+# Never read as Wi-Fi devices: other sources, Bluetooth, and Home Assistant's own services.
+NEVER_DOMAINS = frozenset(
+    {
+        "mqtt",
+        "zha",
+        "matter",
+        "bluetooth",
+        "private_ble_device",
+        "ibeacon",
+        "hassio",
+        "sun",
+        "backup",
+        "homeassistant",
+        "met",
+        "shopping_list",
+        "zone",
+        "person",
+        "z2m_tracker",
+    }
+)
+# A boot time that moves later by more than this is a restart; less is the sensor's own jitter.
+REBOOT_MIN_SECONDS = 120
+# Integration names people know, for the tick list; others show their domain.
+TITLES = {
+    "esphome": "ESPHome",
+    "shelly": "Shelly",
+    "wled": "WLED",
+    "tplink": "TP-Link",
+    "tasmota": "Tasmota",
+    "tuya": "Tuya",
+    "mobile_app": "Mobile App",
+    "sonoff": "Sonoff",
+    "unifi": "UniFi",
+}
+
+
+MAX_INTEGRATIONS = 50
+_DOMAIN_RE = re.compile(r"^[a-z0-9_]+$")
+
+
+def clean_domains(value: Any) -> list[str]:
+    """The wifi_integrations setting: integration domains, sorted, each once."""
+    if not isinstance(value, list) or len(value) > MAX_INTEGRATIONS:
+        raise ValueError("a list of up to 50 integrations")
+    if any(not isinstance(d, str) or not _DOMAIN_RE.match(d) for d in value):
+        raise ValueError("integration names are lower case letters, digits and _")
+    return sorted(set(value))
+
+
+def _skipped(device: dict) -> bool:
+    """A Bluetooth-only device (a bluetooth connection and no network MAC) is never a Wi-Fi device.
+    An ESPHome Bluetooth proxy has both and is a Wi-Fi device."""
+    if device.get("entry_type") == "service":
+        return True  # a service (text to speech, a cloud account), not a device on the network
+    return has_connection(device, "bluetooth") is not None and has_connection(device, "mac") is None
+
+
+def ticked_domains(options: dict) -> set[str]:
+    value = options.get("wifi_integrations")
+    chosen = value if isinstance(value, list) else list(DEFAULT_INTEGRATIONS)
+    return {d for d in chosen if isinstance(d, str)} - NEVER_DOMAINS
+
+
+def integration_choices(entries: list[dict], registry: list[dict], ticked: set[str]) -> list[dict]:
+    """One row per loaded integration that has devices Wi-Fi could read, most devices first."""
+    entry_domains = {e: d for e, d in domains_by_entry(entries).items() if d not in NEVER_DOMAINS}
+    counts: dict[str, int] = {}
+    for device in registry if isinstance(registry, list) else []:
+        if not isinstance(device, dict) or device.get("disabled_by") or _skipped(device):
+            continue
+        for domain in {entry_domains[e] for e in owner_entries(device) if e in entry_domains}:
+            counts[domain] = counts.get(domain, 0) + 1
+    return [
+        {
+            "domain": domain,
+            "title": TITLES.get(domain, domain.replace("_", " ").capitalize()),
+            "devices": count,
+            "extras": domain in EXTRA_DOMAINS,
+            "ticked": domain in ticked,
+        }
+        for domain, count in sorted(counts.items(), key=lambda item: (-item[1], item[0]))
+    ]
+
+
+class WifiSource(HaDeviceSource):
+    """Feeds the tracker the devices of the ticked integrations under the "wifi" network."""
+
+    label = "Wi-Fi devices"
+
+    def __init__(
+        self, tracker: Any, connect: Callable[[], Any], stop_event: threading.Event, poll_seconds: int = POLL_SECONDS
+    ) -> None:
+        super().__init__(tracker, connect, stop_event, WIFI_INSTANCE, poll_seconds)
+        self._last: dict[str, float] = {}
+        self._boot: dict[str, float] = {}
+        # The tick list for Settings, refreshed on every read.
+        self.choices: list[dict] = []
+
+    def select(self, entries: list[dict], registry: list[dict]) -> tuple[list[dict], set[str]]:
+        # Read live: a change in Settings counts from the next poll.
+        ticked = ticked_domains(self.tracker.options)
+        loaded = domains_by_entry(entries)
+        # Every entry, loaded or not: a device of a ticked integration whose entry failed to load
+        # (a Shelly switched off across a restart) is read as offline, not frozen.
+        every = {
+            e["entry_id"]: e["domain"]
+            for e in (entries if isinstance(entries, list) else [])
+            if isinstance(e, dict) and e.get("entry_id") and e.get("domain")
+        }
+        picked = pick_devices(registry, every, ticked, _skipped)
+        for device in picked:
+            device["_loaded"] = any(e in loaded for e in owner_entries(device) if every.get(e) in ticked)
+        self.choices = integration_choices(entries, registry, ticked)
+        self.tracker.wifi_choices = self.choices
+        read = {d.get("id") for d in picked}
+        # Known to Home Assistant but not read now (its integration unticked): frozen.
+        paused = {
+            key
+            for d in (registry if isinstance(registry, list) else [])
+            if isinstance(d, dict) and d.get("id") not in read
+            for key in [device_key(KEY_PREFIX, d)]
+            if key
+        }
+        return picked, paused
+
+    def apply(self, devices: list[dict] | None, readings: dict[str, dict], paused: set[str]) -> None:
+        if devices is None:
+            self._mark(False)
+            return
+        self._mark(True)
+        self.tracker.set_paused(WIFI_INSTANCE, paused)
+        entries = device_entries(devices, KEY_PREFIX)
+        keyed = [d for d in devices if device_key(KEY_PREFIX, d)]
+        for entry, device in zip(entries, keyed, strict=True):
+            if (readings.get(device.get("id")) or {}).get("battery") is not None:
+                entry["power_source"] = "Battery"
+        self.tracker.apply_device_list(WIFI_INSTANCE, entries)
+        for entry, device in zip(entries, keyed, strict=True):
+            key, name = entry["ieee_address"], entry["friendly_name"]
+            reading = readings.get(device.get("id")) or {}
+            extras = device.get("_domain") in EXTRA_DOMAINS
+            if device.get("_loaded") is False:
+                self.tracker.apply_availability(WIFI_INSTANCE, name, "offline")
+                continue
+            if isinstance(reading.get("available"), bool):
+                self.tracker.apply_availability(WIFI_INSTANCE, name, "online" if reading["available"] else "offline")
+            at = reading.get("last_reported")
+            if at and at != self._last.get(key):
+                # The first read after a start replays a time from before we were listening: not a report.
+                first = key not in self._last
+                self._last[key] = at
+                payload: dict[str, Any] = {"last_seen": _iso(at), "integration": device.get("_domain")}
+                mac = has_connection(device, "mac")
+                if mac:
+                    payload["mac"] = mac.lower()
+                if reading.get("battery") is not None:
+                    payload["battery"] = reading["battery"]
+                if isinstance(reading.get("update"), bool):
+                    payload["update_available"] = reading["update"]
+                if extras:
+                    if reading.get("rssi") is not None:
+                        payload["rssi"] = reading["rssi"]
+                    ip = ip_of(device)
+                    if ip:
+                        payload["ip"] = ip
+                    if reading.get("boot"):
+                        payload["booted"] = _iso(reading["boot"])
+                self.tracker.apply_state(WIFI_INSTANCE, name, payload, rhythm=not first)
+            boot = reading.get("boot")
+            if extras and boot:
+                before = self._boot.get(key)
+                self._boot[key] = boot
+                if before and boot - before > REBOOT_MIN_SECONDS:
+                    self.tracker.record_reboot(key, _iso(boot))
