@@ -9,6 +9,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
+# Checks on Matter's Thread networks (thread.py): only the Matter source can fire them.
+THREAD_CHECKS = frozenset({"thread_split", "thread_single_border_router"})
+
 # Checks that need what only Zigbee2MQTT provides (readings, firmware, bindings, commands, its own
 # settings and health, the broker). With ZHA they can never fire, so Settings doesn't list them.
 ZHA_UNUSED_CHECKS = frozenset(
@@ -40,6 +43,7 @@ ZHA_UNUSED_CHECKS = frozenset(
         "reboots",
         "zwave_dropped",
     }
+    | THREAD_CHECKS
 )
 
 # Wi-Fi devices are read from Home Assistant's entities: no Zigbee links, routing, bindings,
@@ -91,10 +95,10 @@ class Source:
 
 
 REGISTRY: dict[str, Source] = {
-    "z2m": Source("z2m", "Zigbee2MQTT", "zigbee", False, frozenset({"reboots", "zwave_dropped"})),
+    "z2m": Source("z2m", "Zigbee2MQTT", "zigbee", False, frozenset({"reboots", "zwave_dropped"}) | THREAD_CHECKS),
     "zha": Source("zha", "ZHA", "zigbee", True, ZHA_UNUSED_CHECKS),
     # Matter is read through Home Assistant like ZHA, so the Zigbee2MQTT-only checks can't fire either.
-    "matter": Source("matter", "Matter", "matter", True, ZHA_UNUSED_CHECKS),
+    "matter": Source("matter", "Matter", "matter", True, ZHA_UNUSED_CHECKS - THREAD_CHECKS),
     "wifi": Source("wifi", "Wi-Fi", "wifi", True, WIFI_UNUSED_CHECKS),
     "zwave": Source("zwave", "Z-Wave", "zwave", True, ZWAVE_UNUSED_CHECKS),
 }
